@@ -1,11 +1,7 @@
 {
   "graph": {
-    "app": [
-      "lib"
-    ],
+    "app": ["lib"],
     "lib": [],
-    "test": [
-      "app"
-    ]
+    "test": ["app"]
   }
 }
