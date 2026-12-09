@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {run} from './index.mjs';
+test("behavior 1",async()=>assert.deepEqual(await run({"graph":{"app":["lib"],"lib":[],"test":["app"]}}),{"cycles":[],"order":["lib","app","test"]}));
+test("behavior 2",async()=>assert.deepEqual(await run({"graph":{"a":["b"],"b":["a"],"c":["c"]}}),{"cycles":[["a","b"],["c"]],"order":null}));
+test("behavior 3",async()=>assert.deepEqual(await run({"graph":{}}),{"cycles":[],"order":[]}));
+test('invalid input 1',async()=>assert.rejects(async()=>run({"graph":{"a":["missing"]}})));
+test('CLI uses stdin and returns JSON',()=>{const r=spawnSync(process.execPath,['cli.mjs'],{input:"{\"graph\":{\"app\":[\"lib\"],\"lib\":[],\"test\":[\"app\"]}}",encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),{"cycles":[],"order":["lib","app","test"]});});
+test('CLI rejects malformed JSON',()=>{const r=spawnSync(process.execPath,['cli.mjs'],{input:'{',encoding:'utf8'});assert.equal(r.status,1);assert.ok(r.stderr.length>0);});
